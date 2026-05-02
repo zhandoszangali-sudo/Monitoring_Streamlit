@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev gcc && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.etl.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+COPY etl/ /app/etl/
+COPY sql/  /app/sql/
+
+ENV PYTHONPATH=/app
+
+CMD ["python", "-m", "etl.pipeline"]
